@@ -51,6 +51,9 @@ echo.
 echo [1/3] Copying meter photos + photo index into the repo...
 if exist "C:\Users\USER\AppData\Local\Python\pythoncore-3.14-64\python.exe" ( "C:\Users\USER\AppData\Local\Python\pythoncore-3.14-64\python.exe" scripts\copy_photos_to_public.py ) else ( where python >nul 2>nul && (python scripts\copy_photos_to_public.py) || (py scripts\copy_photos_to_public.py) )
 if errorlevel 1 goto :error
+REM v8 (Dec 3 2026): also refresh villageman_data.js from the Sheet (replaces 'Export for web').
+echo     Refreshing villageman_data.js from the Sheet...
+if exist "C:\Users\USER\AppData\Local\Python\pythoncore-3.14-64\python.exe" ( "C:\Users\USER\AppData\Local\Python\pythoncore-3.14-64\python.exe" scripts\fetch_public_data.py ) else ( where python >nul 2>nul && (python scripts\fetch_public_data.py) || (py scripts\fetch_public_data.py) )
 
 echo.
 echo [2/3] Staging changes...
