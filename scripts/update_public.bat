@@ -65,6 +65,9 @@ if errorlevel 1 (
   echo    Nothing to commit ^(no changes since last push^) - skipping push.
   goto :done
 )
+REM v7 (Dec 3 2026): never hang waiting for a login prompt - fail fast instead.
+set "GIT_TERMINAL_PROMPT=0"
+set "GCM_INTERACTIVE=never"
 "%GIT%" push
 if errorlevel 1 goto :pushfail
 
