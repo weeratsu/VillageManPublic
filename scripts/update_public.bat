@@ -71,7 +71,8 @@ if errorlevel 1 (
 REM v7 (Dec 3 2026): never hang waiting for a login prompt - fail fast instead.
 set "GIT_TERMINAL_PROMPT=0"
 set "GCM_INTERACTIVE=never"
-"%GIT%" push
+REM v9 (Dec 3 2026): hard 90s timeout - if push hangs (credential helper / network), kill it and report FAILED.
+powershell -NoProfile -Command "$p=Start-Process -FilePath '%GIT%' -ArgumentList 'push' -NoNewWindow -PassThru; if(-not $p.WaitForExit(90000)){ try{$p.Kill()}catch{}; Write-Host '   push timed out after 90s'; exit 1 }; exit $p.ExitCode"
 if errorlevel 1 goto :pushfail
 
 echo.
