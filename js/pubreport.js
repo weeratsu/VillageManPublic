@@ -42,13 +42,13 @@ function _pubMonthlyCostChart(bills){
   var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var vals=[]; for(var i=0;i<12;i++) vals.push(0);
   (bills||[]).forEach(function(b){ var pp=(b.period||'').split('-'); if(pp.length<2) return; var mi=parseInt(pp[1],10)-1; if(mi<0||mi>11) return; vals[mi]+=b.split_meter?(Number(b.central_amount)||0):(Number(b.total_amount)||0); });
-  var W=640,H=190,padT=22,padB=24,padL=10,padR=10,n=12,bw=(W-padL-padR)/n,h=H-padT-padB;
+  var _m=(window.innerWidth||1000)<640, W=_m?360:640,H=_m?250:210,padT=26,padB=28,padL=8,padR=8,n=12,bw=(W-padL-padR)/n,h=H-padT-padB;
   var max=Math.max.apply(null, vals.concat([1]))*1.12;
   var X=function(k){ return padL+k*bw+bw/2; }, Y=function(v){ return H-padB-(v/max)*h; };
   var pts=[]; for(var k=0;k<n;k++){ if(vals[k]>0) pts.push([X(k),Y(vals[k]),vals[k],k]); }
   var out='<defs><linearGradient id="pubArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--primary)" stop-opacity=".16"/><stop offset="100%" stop-color="var(--primary)" stop-opacity="0"/></linearGradient></defs>';
   for(var g=0;g<=3;g++){ var gy=padT+h*g/3; out+='<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+gy.toFixed(1)+'" y2="'+gy.toFixed(1)+'" stroke="var(--border)" stroke-width=".6"/>'; }
-  for(var m=0;m<n;m++) out+='<text x="'+X(m).toFixed(1)+'" y="'+(H-padB+14)+'" text-anchor="middle" font-size="8" fill="var(--text3)">'+MON[m]+'</text>';
+  for(var m=0;m<n;m++) out+='<text x="'+X(m).toFixed(1)+'" y="'+(H-padB+18)+'" text-anchor="middle" font-size="'+(_m?10:11)+'" fill="var(--text3)">'+(_m?MON[m].charAt(0):MON[m])+'</text>';
   if(pts.length){
     var avg=pts.reduce(function(s,p){return s+p[2];},0)/pts.length, ay=Y(avg);
     if(pts.length>1){
@@ -57,13 +57,13 @@ function _pubMonthlyCostChart(bills){
       out+='<path d="'+line+'" fill="none" stroke="var(--primary)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>';
     }
     out+='<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+ay.toFixed(1)+'" y2="'+ay.toFixed(1)+'" stroke="var(--error)" stroke-width=".8" stroke-dasharray="4 4" opacity=".7"/>';
-    out+='<rect x="'+(W-padR-118)+'" y="'+(ay-15).toFixed(1)+'" width="118" height="13" rx="6" fill="var(--error)" opacity=".12"/>';
-    out+='<text x="'+(W-padR-6)+'" y="'+(ay-5.5).toFixed(1)+'" text-anchor="end" font-size="8" font-weight="700" fill="var(--error)">\u0e40\u0e09\u0e25\u0e35\u0e48\u0e22 '+U.fmtMoney(avg)+'</text>';
+    out+='<rect x="'+(W-padR-(_m?112:128))+'" y="'+(ay-18).toFixed(1)+'" width="'+(_m?112:128)+'" height="16" rx="6" fill="var(--error)" opacity=".12"/>';
+    out+='<text x="'+(W-padR-6)+'" y="'+(ay-6).toFixed(1)+'" text-anchor="end" font-size="'+(_m?10:11)+'" font-weight="700" fill="var(--error)">\u0e40\u0e09\u0e25\u0e35\u0e48\u0e22 '+U.fmtMoney(avg)+'</text>';
     var mx=pts.reduce(function(a,p){return p[2]>a[2]?p:a;},pts[0]);
     pts.forEach(function(p){
       var top=p===mx;
       out+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(top?3:2.2)+'" fill="var(--bg2,#fff)" stroke="'+(top?'var(--error)':'var(--primary)')+'" stroke-width="1.2"><title>'+MON[p[3]]+': '+U.fmtMoney(p[2])+'</title></circle>';
-      out+='<text x="'+p[0].toFixed(1)+'" y="'+(p[1]-8).toFixed(1)+'" text-anchor="middle" font-size="8" font-weight="600" fill="'+(top?'var(--error)':'var(--text2)')+'">'+Math.round(p[2]).toLocaleString('en-US')+'</text>';
+      out+='<text x="'+p[0].toFixed(1)+'" y="'+(p[1]-9).toFixed(1)+'" text-anchor="middle" font-size="'+(_m?11:12)+'" font-weight="600" fill="'+(top?'var(--error)':'var(--text2)')+'">'+Math.round(p[2]).toLocaleString('en-US')+'</text>';
     });
   } else {
     out+='<text x="'+(W/2)+'" y="'+(H/2)+'" text-anchor="middle" font-size="10" fill="var(--text3)">-</text>';
@@ -254,6 +254,7 @@ window.renderPubReport=renderPubReport;
 window.setPubYear=setPubYear;
 window.setPubSort=setPubSort;
 window.pubToggle=pubToggle;
+var _pubWasM=(window.innerWidth||1000)<640; window.addEventListener('resize',function(){ var m=(window.innerWidth||1000)<640; if(m!==_pubWasM){ _pubWasM=m; try{ renderPubReport(); }catch(e){} } });
 window.pubViewMedia=pubViewMedia;
 window.pubCloseMedia=pubCloseMedia;
 /* ---- Live data from the Google Sheet (public, token-free, whitelisted fields only) ----

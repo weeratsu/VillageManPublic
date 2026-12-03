@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
+<script>(function(){var t='light';try{t=localStorage.getItem('vmp_theme')||'light';}catch(e){} var d=t==='dark'||(t==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.setAttribute('data-theme',d?'dark':'light');})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VillageMan - Common-area Utility Report</title>
@@ -40,13 +41,23 @@
     table.tbl th,table.tbl td{padding:5px 6px}
     .kpi-grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
   }
-  @media(prefers-color-scheme:dark){
-    :root{--bg:#15181f;--bg2:#1d212b;--card:#1b1f29;--text:#e6e9f0;--text3:#8a90a0;--border:#2a2f3b;--border2:#39404f;--primary:#5b8cff;--primary-bg:#223052;--error:#ef6a6a;--error-bg:#3a2222;--success:#43c07a;--planned:#9aa2b2;--planned-bg:#272c38;}
-  }
+  html[data-theme=dark]{--bg:#15181f;--bg2:#1d212b;--card:#1b1f29;--text:#e6e9f0;--text3:#8a90a0;--border:#2a2f3b;--border2:#39404f;--primary:#5b8cff;--primary-bg:#223052;--error:#ef6a6a;--error-bg:#3a2222;--success:#43c07a;--planned:#9aa2b2;--planned-bg:#272c38;}
+  html[data-theme=dark] .tag-active{background:#1f3a2b}
+  .theme-btn{position:fixed;top:10px;right:10px;z-index:50;border:1px solid var(--border2);background:var(--card);color:var(--text);border-radius:20px;padding:5px 11px;font-size:12px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
+<button class="theme-btn" id="theme-btn" onclick="vmpTheme()"></button>
+<script>
+function _vmpT(){ try{ return localStorage.getItem('vmp_theme')||'light'; }catch(e){ return 'light'; } }
+function _vmpApply(){ var t=_vmpT(), d=t==='dark'||(t==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme',d?'dark':'light');
+  var b=document.getElementById('theme-btn'); if(b) b.innerHTML=t==='dark'?'&#127769; มืด':t==='system'?'&#128421; ตามระบบ':'&#9728;&#65039; สว่าง'; }
+function vmpTheme(){ var n={light:'dark',dark:'system',system:'light'}[_vmpT()]||'light'; try{ localStorage.setItem('vmp_theme',n); }catch(e){} _vmpApply(); }
+if(window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change',_vmpApply);
+_vmpApply();
+</script>
 <div class="wrap">
   <div id="pub-root"><div class="card"><p class="text-muted">Loading...</p></div></div>
   <div class="foot">VillageMan - Common-area Utility Report &middot; read-only</div>
@@ -55,6 +66,6 @@
 <script src="villageman_data.js?v=1"></script>
 <!-- meter photo index (copied from the app by copy_photos_to_public.py). Optional: page works without it. -->
 <script>document.write('<script src="meter-photos/photo_index.js?t='+Date.now()+'" onerror="window.VM_PHOTO_INDEX=window.VM_PHOTO_INDEX||null"><\/script>');</script>
-<script src="js/pubreport.js?v=5"></script>
+<script src="js/pubreport.js?v=6"></script>
 </body>
 </html>
