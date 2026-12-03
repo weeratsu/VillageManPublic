@@ -171,7 +171,7 @@ function renderPubReport(){
     +'<h2><i class="fa-solid fa-users"></i> \u0e2a\u0e23\u0e38\u0e1b\u0e04\u0e48\u0e32\u0e44\u0e1f\u0e2a\u0e48\u0e27\u0e19\u0e01\u0e25\u0e32\u0e07 (\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e25\u0e39\u0e01\u0e1a\u0e49\u0e32\u0e19)'+(D.estate_name?(' \u2014 '+U.esc(D.estate_name)):'')+'</h2>'+'<div id="pub-live" style="font-size:10px;color:var(--text3);margin:-6px 0 8px"></div>'
     +'<p class="text-muted" style="font-size:12px;margin:-4px 0 10px">\u0e2b\u0e19\u0e49\u0e32\u0e19\u0e35\u0e49\u0e41\u0e2a\u0e14\u0e07\u0e04\u0e48\u0e32\u0e44\u0e1f\u0e2a\u0e48\u0e27\u0e19\u0e01\u0e25\u0e32\u0e07\u0e02\u0e2d\u0e07\u0e2b\u0e21\u0e39\u0e48\u0e1a\u0e49\u0e32\u0e19 \u0e27\u0e48\u0e32\u0e41\u0e15\u0e48\u0e25\u0e30\u0e07\u0e27\u0e14\u0e04\u0e34\u0e14\u0e2d\u0e22\u0e48\u0e32\u0e07\u0e44\u0e23 \u0e23\u0e27\u0e21\u0e40\u0e17\u0e48\u0e32\u0e44\u0e23</p>'
     +genNote
-    +'<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><label class="text-muted" style="font-size:12px">\u0e1b\u0e35:</label><select class="inp" style="max-width:120px" onchange="setPubYear(this.value)">'+yearOpts+'</select></div>'
+    +'<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><label class="text-muted" style="font-size:12px">\u0e1b\u0e35:</label><select class="inp" style="max-width:120px" onchange="setPubYear(this.value)">'+yearOpts+'</select><span style="margin-left:auto"></span><button class="theme-btn" id="theme-btn" onclick="vmpTheme()"></button></div>'
     +'<div class="card" style="background:var(--bg2);margin-bottom:12px"><h3 style="font-size:12px;margin:0 0 6px"><i class="fa-solid fa-chart-column"></i> \u0e04\u0e48\u0e32\u0e44\u0e1f\u0e2a\u0e48\u0e27\u0e19\u0e01\u0e25\u0e32\u0e07\u0e23\u0e32\u0e22\u0e40\u0e14\u0e37\u0e2d\u0e19 ('+_pubYear+')</h3>'+_pubMonthlyCostChart(bills)+'</div>'
     +'<div class="kpi-grid">'
       +kpi('\u0e23\u0e27\u0e21\u0e04\u0e48\u0e32\u0e44\u0e1f\u0e2a\u0e48\u0e27\u0e19\u0e01\u0e25\u0e32\u0e07\u0e17\u0e31\u0e49\u0e07\u0e1b\u0e35', U.fmtMoney(totCentral), 'text-error', months+' \u0e07\u0e27\u0e14')
@@ -254,6 +254,7 @@ window.renderPubReport=renderPubReport;
 window.setPubYear=setPubYear;
 window.setPubSort=setPubSort;
 window.pubToggle=pubToggle;
+var _pubRR=renderPubReport; renderPubReport=function(){ var r=_pubRR.apply(this,arguments); try{ if(window._vmpApply) window._vmpApply(); }catch(e){} return r; }; window.renderPubReport=renderPubReport;
 var _pubWasM=(window.innerWidth||1000)<640; window.addEventListener('resize',function(){ var m=(window.innerWidth||1000)<640; if(m!==_pubWasM){ _pubWasM=m; try{ renderPubReport(); }catch(e){} } });
 window.pubViewMedia=pubViewMedia;
 window.pubCloseMedia=pubCloseMedia;

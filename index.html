@@ -48,15 +48,14 @@
   html[data-theme=dark] .rb-done{background:#1f3a2b} html[data-theme=dark] .rb-pend{background:#3a2a17;color:#f0a95a}
   html[data-theme=dark] .tag-planned{background:#2c313d;color:#aab1c0}
   .text-primary{color:var(--primary)}
-  .theme-btn{display:block;margin:10px 12px 0 auto;border:1px solid var(--border2);background:var(--card);color:var(--text);border-radius:20px;padding:5px 11px;font-size:12px;cursor:pointer;}
+  .theme-btn{border:1px solid var(--border2);background:var(--card);color:var(--text);border-radius:20px;padding:5px 11px;font-size:12px;cursor:pointer;}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-<button class="theme-btn" id="theme-btn" onclick="vmpTheme()"></button>
 <script>
 function _vmpT(){ try{ return localStorage.getItem('vmp_theme')||'light'; }catch(e){ return 'light'; } }
-function _vmpApply(){ var t=_vmpT(), d=t==='dark'||(t==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+window._vmpApply=_vmpApply; function _vmpApply(){ var t=_vmpT(), d=t==='dark'||(t==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.setAttribute('data-theme',d?'dark':'light');
   var b=document.getElementById('theme-btn'); if(b) b.innerHTML=t==='dark'?'&#127769; มืด':t==='system'?'&#128421; ตามระบบ':'&#9728;&#65039; สว่าง'; }
 function vmpTheme(){ var n={light:'dark',dark:'system',system:'light'}[_vmpT()]||'light'; try{ localStorage.setItem('vmp_theme',n); }catch(e){} _vmpApply(); }
@@ -71,6 +70,6 @@ _vmpApply();
 <script src="villageman_data.js?v=1"></script>
 <!-- meter photo index (copied from the app by copy_photos_to_public.py). Optional: page works without it. -->
 <script>document.write('<script src="meter-photos/photo_index.js?t='+Date.now()+'" onerror="window.VM_PHOTO_INDEX=window.VM_PHOTO_INDEX||null"><\/script>');</script>
-<script src="js/pubreport.js?v=7"></script>
+<script src="js/pubreport.js?v=8"></script>
 </body>
 </html>
