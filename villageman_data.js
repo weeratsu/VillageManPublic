@@ -1,5 +1,5 @@
 window.VILLAGEMAN_DATA = {
- "generated_at": "2026-12-03T14:03:34.479Z",
+ "generated_at": "2026-12-09T07:56:18.695Z",
  "estate_name": "Cluster Haus",
  "meters": [
   {
@@ -3168,8 +3168,8 @@ window.VILLAGEMAN_DATA = {
    "energy_charge": 2656.36,
    "vat": 195.41,
    "total_amount": 652.1,
-   "paid": false,
-   "paid_date": "",
+   "paid": true,
+   "paid_date": "2026-12-03",
    "due_date": "2026-12-14",
    "split_meter": true,
    "home_only": false,
