@@ -57,6 +57,12 @@
   html[data-theme=dark] .kh-label,html[data-theme=dark] .kh-sub{color:#f3b77a} html[data-theme=dark] .kh-val{color:#ffa45c}
   html[data-theme=dark] .kpi-hero-ok{background:#16301f;border-color:#2c5a3b} html[data-theme=dark] .kpi-hero-ok .kh-label,html[data-theme=dark] .kpi-hero-ok .kh-sub{color:#7fd6a1}
   .rb-proof{color:var(--success);font-size:12px;margin-left:3px}
+  .pub-thumb img{width:92px;height:68px;object-fit:cover;border-radius:6px;display:block;border:1px solid var(--border);cursor:zoom-in;margin-left:auto}
+  .pub-shot{font-size:9px;color:var(--text3);margin-top:2px;white-space:nowrap}
+  tr.pub-grp td{cursor:pointer;background:var(--bg2);font-size:12px;padding:8px 10px!important;border-bottom:1px solid var(--border)}
+  tr.g-pend td{color:#b45309} tr.g-done td{color:var(--success)} .pub-gsub{color:var(--text3);font-weight:400;margin-left:4px}
+  html[data-theme=dark] tr.g-pend td{color:#f0a95a}
+  @media(max-width:640px){ .pub-thumb img{width:60px;height:46px} }
   .theme-btn{border:1px solid var(--border2);background:var(--card);color:var(--text);border-radius:20px;padding:5px 11px;font-size:12px;cursor:pointer;}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -79,6 +85,6 @@ _vmpApply();
 <script src="villageman_data.js?v=1"></script>
 <!-- meter photo index (copied from the app by copy_photos_to_public.py). Optional: page works without it. -->
 <script>document.write('<script src="meter-photos/photo_index.js?t='+Date.now()+'" onerror="window.VM_PHOTO_INDEX=window.VM_PHOTO_INDEX||null"><\/script>');</script>
-<script src="js/pubreport.js?v=15"></script>
+<script src="js/pubreport.js?v=16"></script>
 </body>
 </html>

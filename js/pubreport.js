@@ -138,7 +138,7 @@ function renderPubReport(){
   var _dTot=0; bills.forEach(function(b){ var d=0; try{ d=_days(b); }catch(e){} _dTot+=(d>0?d:30); }); if(_dTot>0) avg=totCentral/_dTot*30; window._pubAvg30=avg; window._pubAvgDays=_dTot; window._pubAvgU30=_dTot>0?cUnits/_dTot*30:0;
   var kpi=function(label,val,cls,sub){ return '<div class="kpi"><div class="kpi-label">'+label+'</div><div class="kpi-val '+(cls||'')+'">'+val+'</div>'+(sub?'<div style="font-size:9px;color:var(--text3);margin-top:2px">'+sub+'</div>':'')+'</div>'; };
   var sorted=bills.slice().sort(function(a,b){ var va=_pubSortVal(a,_pubSort),vb=_pubSortVal(b,_pubSort),r; if(typeof va==='number'&&typeof vb==='number'){r=va-vb;}else{r=String(va).localeCompare(String(vb));} if(r===0){r=(a.period||'').localeCompare(b.period||'');} return _pubAsc?r:-r; });
-  var rows=sorted.map(function(b){
+  var _row=function(b){
     var isSplit=!!b.split_meter;
     var typ=(b.utility_type==='water')?'\u0e19\u0e49\u0e33':'\u0e44\u0e1f';
     var central=isSplit?(Number(b.central_amount)||0):(Number(b.total_amount)||0);
@@ -157,7 +157,7 @@ function renderPubReport(){
       +'<td class="r">'+(b.paid?'<span class="tag tag-active">\u0e08\u0e48\u0e32\u0e22\u0e41\u0e25\u0e49\u0e27</span>':'<span class="tag tag-planned">\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e08\u0e48\u0e32\u0e22</span>')+(b.paid&&b.paid_date?('<div style="font-size:8px;color:var(--text3);margin-top:2px">'+U.fmtDate(b.paid_date)+'</div>'):'')+(b.paid?(b.reimbursed?'<div style="margin-top:3px"><span class="tag rb-done">\u0e40\u0e1a\u0e34\u0e01\u0e41\u0e25\u0e49\u0e27</span>'+(b.reimb_proof?' <a href="#" class="rb-proof" title="\u0e14\u0e39\u0e2b\u0e25\u0e31\u0e01\u0e10\u0e32\u0e19\u0e01\u0e32\u0e23\u0e40\u0e1a\u0e34\u0e01" onclick="pubViewMedia(this.getAttribute(\'data-src\'),event);return false;" data-src="'+U.esc(b.reimb_proof)+'"><i class="fa-solid fa-receipt"></i></a>':'')+(b.reimbursed_date?'<div style="font-size:8px;color:var(--text3)">'+U.fmtDate(b.reimbursed_date)+'</div>':'')+'</div>':'<div style="margin-top:3px"><span class="tag rb-pend">\u0e04\u0e49\u0e32\u0e07\u0e40\u0e1a\u0e34\u0e01</span></div>'):'')+'</td>'
       +'<td class="r">'+(function(){
         var src=_photoFor(b, _meterById); if(!src) return dash;
-        return '<a href="#" onclick="pubViewMedia(this.getAttribute(\'data-src\'),event);return false;" data-src="'+U.esc(src)+'" title="'+U.esc(src)+'"><i class="fa-solid fa-camera text-primary"></i></a>';
+        var sd=_dateFromName(src); return '<a href="#" class="pub-thumb" onclick="pubViewMedia(this.getAttribute(\'data-src\'),event);return false;" data-src="'+U.esc(src)+'"><img src="'+U.esc(src)+'" loading="lazy" alt="" onerror="this.parentNode.innerHTML=\'<i class=&quot;fa-solid fa-camera text-primary&quot;></i>\'"></a>'+(sd?'<div class="pub-shot"><i class="fa-solid fa-camera"></i> '+sd+'</div>':'');
       })()+'</td>'
       +'</tr>';
     if(isSplit){
@@ -168,11 +168,18 @@ function renderPubReport(){
         +'</td></tr>';
     }
     return r;
-  }).join('');
+  };
+
+  var _isDone=function(b){ return !!(b.paid&&b.reimbursed); };
+  var _gP=sorted.filter(function(b){ return !_isDone(b); }), _gD=sorted.filter(_isDone);
+  var _gs=function(a){ return a.reduce(function(x,b){ return x+(b.split_meter?(Number(b.central_amount)||0):(Number(b.total_amount)||0)); },0); };
+  var _gh=function(id,icon,label,arr,open,cls){ return '<tbody><tr class="pub-grp '+cls+'" onclick="pubGrp(\''+id+'\')"><td colspan="11"><i class="fa-solid fa-caret-'+(open?'down':'right')+'" id="gi-'+id+'"></i> '+icon+' <b>'+label+'</b> <span class="pub-gsub">'+arr.length+' \u0e07\u0e27\u0e14 &middot; '+U.fmtMoney(_gs(arr))+'</span></td></tr></tbody>'
+    +'<tbody id="g-'+id+'"'+(open?'':' style="display:none"')+'>'+arr.map(_row).join('')+'</tbody>'; };
+  var rows=(_gP.length?_gh('pend','<i class="fa-solid fa-hourglass-half"></i>','\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e40\u0e1a\u0e34\u0e01',_gP,true,'g-pend'):'')+(_gD.length?_gh('done','<i class="fa-solid fa-circle-check"></i>','\u0e40\u0e1a\u0e34\u0e01\u0e41\u0e25\u0e49\u0e27',_gD,false,'g-done'):'');
   var head='<table class="tbl"><thead><tr>'
     +'<th style="cursor:pointer" onclick="setPubSort(\'period\')">\u0e07\u0e27\u0e14'+_pubArrow('period')+'</th><th>\u0e1b\u0e23\u0e30\u0e40\u0e20\u0e17</th><th style="cursor:pointer" onclick="setPubSort(\'meter\')">\u0e40\u0e25\u0e02\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c'+_pubArrow('meter')+'</th>'
     +'<th class="r" style="cursor:pointer" onclick="setPubSort(\'prev\')">\u0e40\u0e25\u0e02\u0e40\u0e01\u0e48\u0e32'+_pubArrow('prev')+'</th><th class="r" style="cursor:pointer" onclick="setPubSort(\'pres\')">\u0e40\u0e25\u0e02\u0e43\u0e2b\u0e21\u0e48'+_pubArrow('pres')+'</th><th class="r" style="cursor:pointer" onclick="setPubSort(\'units\')">\u0e2b\u0e19\u0e48\u0e27\u0e22'+_pubArrow('units')+'</th><th class="r" style="cursor:pointer" onclick="setPubSort(\'energy\')">\u0e04\u0e48\u0e32\u0e1e\u0e25\u0e31\u0e07\u0e07\u0e32\u0e19'+_pubArrow('energy')+'</th><th class="r" style="cursor:pointer" onclick="setPubSort(\'vat\')">VAT'+_pubArrow('vat')+'</th><th class="r" style="cursor:pointer" onclick="setPubSort(\'total\')">\u0e23\u0e27\u0e21(\u0e04\u0e48\u0e32\u0e44\u0e1f\u0e2a\u0e48\u0e27\u0e19\u0e01\u0e25\u0e32\u0e07)'+_pubArrow('total')+'</th><th class="r" style="cursor:pointer" onclick="setPubSort(\'status\')">\u0e2a\u0e16\u0e32\u0e19\u0e30'+_pubArrow('status')+'</th>'+'<th class="r">\u0e23\u0e39\u0e1b</th>'
-    +'</tr></thead><tbody>'+rows+'</tbody></table>';
+    +'</tr></thead>'+rows+'</table>';
   var _mnos={}; sorted.forEach(function(b){ var n=_meterNo(b); if(n&&n!=='-') _mnos[n]=1; });
   var tbl=sorted.length?('<style>#pub-root .pub-mmeter{display:none}@media (max-width:640px){#pub-root h2{font-size:16px!important;line-height:1.35}#pub-root .kpi-grid{grid-template-columns:1fr 1fr!important;gap:8px!important}#pub-root .kpi-grid3{grid-template-columns:repeat(3,1fr)!important}#pub-root .kpi-grid3 .kpi-val{font-size:15px}#pub-root .kh-val{font-size:28px!important}#pub-root .kpi-grid>*{padding:10px 12px!important}#pub-root .pub-mmeter{display:block;font-size:12px;color:var(--text2);margin:4px 0 8px}.pub-tbl table.tbl{font-size:13px;width:100%}.pub-tbl table.tbl th:nth-child(2),.pub-tbl table.tbl th:nth-child(3),.pub-tbl table.tbl th:nth-child(4),.pub-tbl table.tbl th:nth-child(5),.pub-tbl table.tbl th:nth-child(7),.pub-tbl table.tbl th:nth-child(8),.pub-tbl table.tbl tr:not(.pub-detail)>td:nth-child(2),.pub-tbl table.tbl tr:not(.pub-detail)>td:nth-child(3),.pub-tbl table.tbl tr:not(.pub-detail)>td:nth-child(4),.pub-tbl table.tbl tr:not(.pub-detail)>td:nth-child(5),.pub-tbl table.tbl tr:not(.pub-detail)>td:nth-child(7),.pub-tbl table.tbl tr:not(.pub-detail)>td:nth-child(8){display:none}.pub-tbl table.tbl td,.pub-tbl table.tbl th{padding:8px 6px!important}.pub-tbl .pub-per{white-space:nowrap}.pub-tbl .pub-days{display:block}.pub-tbl .table-scroll{overflow-x:visible}}</style><div class="pub-mmeter"><i class="fa-solid fa-gauge"></i> \u0e40\u0e25\u0e02\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c\u0e2a\u0e48\u0e27\u0e19\u0e01\u0e25\u0e32\u0e07: <b>'+Object.keys(_mnos).join(', ')+'</b></div><div class="pub-tbl"><div class="table-scroll">'+head+'</div></div>'):'<p class="text-muted" style="padding:10px">\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e21\u0e35\u0e1a\u0e34\u0e25\u0e43\u0e19\u0e1b\u0e35\u0e19\u0e35\u0e49</p>';
   var genNote = D.generated_at ? ('<div style="font-size:10px;color:var(--text3);text-align:right">\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25 \u0e13 '+U.esc(String(D.generated_at).slice(0,10))+'</div>') : '';
@@ -265,6 +272,8 @@ window.renderPubReport=renderPubReport;
 window.setPubYear=setPubYear;
 window.setPubSort=setPubSort;
 window.pubToggle=pubToggle;
+function pubGrp(id){ var b=document.getElementById('g-'+id), i=document.getElementById('gi-'+id); if(!b) return; var open=b.style.display==='none'; b.style.display=open?'':'none'; if(i) i.className='fa-solid fa-caret-'+(open?'down':'right'); }
+window.pubGrp=pubGrp;
 var _pubRR=renderPubReport; renderPubReport=function(){ var r=_pubRR.apply(this,arguments); try{ if(window._vmpApply) window._vmpApply(); }catch(e){} return r; }; window.renderPubReport=renderPubReport;
 var _pubWasM=(window.innerWidth||1000)<640; window.addEventListener('resize',function(){ var m=(window.innerWidth||1000)<640; if(m!==_pubWasM){ _pubWasM=m; try{ renderPubReport(); }catch(e){} } });
 window.pubViewMedia=pubViewMedia;
